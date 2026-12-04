@@ -1,0 +1,47 @@
+[ {
+  "paperId" : 1,
+  "questions" : [ {
+    "questionNumber" : 1,
+    "questionId" : 1,
+    "knowledgePointId" : 5,
+    "type" : "FILL_BLANK",
+    "stem" : "对于二维数组 a(i,j)，无论按行优先还是按列优先存储，i 都表示行下标吗？（填“是”或“否”）",
+    "options" : { },
+    "answer" : "是",
+    "explanation" : "行优先和列优先只改变元素在线性存储中的排列顺序，行下标和列下标的含义保持不变。",
+    "score" : 2.0
+  } ]
+}, {
+  "paperId" : 2,
+  "questions" : [ {
+    "questionNumber" : 1,
+    "questionId" : 3,
+    "knowledgePointId" : 2,
+    "type" : "SUBJECTIVE_ITEM",
+    "stem" : "分别说明上三角矩阵和下三角矩阵的定义。",
+    "options" : { },
+    "answer" : "上三角矩阵的主对角线以下元素全为零；下三角矩阵的主对角线以上元素全为零。",
+    "explanation" : "按行列下标判断：上三角矩阵在 i > j 时为零，下三角矩阵在 i < j 时为零。",
+    "score" : 2.0
+  }, {
+    "questionNumber" : 2,
+    "questionId" : 5,
+    "knowledgePointId" : 6,
+    "type" : "SUBJECTIVE_ITEM",
+    "stem" : "假定串的定义为\r\n#define MAXLEN 100\r\ntypedef struct {\r\n    char ch[MAXLEN];\r\n    int length;\r\n}MyString;\r\n给出串匹配的暴力匹配算法，串默认从位置0开始，失败返回-1，成功返回模式串在主串 S 中首次出现的起始下标，从 0 开始\r\n其中，函数签名为\r\nint BruteForce(MyString S,MyString model);,代码写入下方===内",
+    "options" : { },
+    "answer" : "int BruteForce(MyString S,MyString model){\r\n    int i=0,j=0;\r\n    while(i<S.length&&j<model.length){//1.注意是小于，循环结束时，`i == S.length` 和 j == model.length 至少有一个成立，即指向串外面\r\n        if(S.ch[i]==model.ch[j]){\r\n            i++;\r\n            j++;\r\n        }\r\n        else{\r\n            i=i-j+1;\r\n            j=0;//2.j=0必须在后面，否则i=i-j+1会执行成i=i+1\r\n        }\r\n    }\r\n    if(j==model.length)return i-j;//3.注意是i-j，可以算下\r\n    return -1;\r\n}",
+    "explanation" : "见注释",
+    "score" : 4.0
+  }, {
+    "questionNumber" : 3,
+    "questionId" : 4,
+    "knowledgePointId" : 4,
+    "type" : "SUBJECTIVE_ITEM",
+    "stem" : "什么是稀疏矩阵？压缩存储时可以采用哪些结构？",
+    "options" : { },
+    "answer" : "稀疏矩阵的非零元素只占全部元素的一小部分。可用三元组表存储非零元素的行号、列号和值，也可用十字链表组织非零元素。",
+    "explanation" : "三元组表便于紧凑保存和遍历非零元素；十字链表同时按行、按列链接非零元素。",
+    "score" : 2.0
+  } ]
+} ]

@@ -1,0 +1,10 @@
+{
+  "paperId" : 1,
+  "objectiveEarned" : 2.0,
+  "objectiveMax" : 2.0,
+  "subjectiveEarned" : 0.0,
+  "subjectiveMax" : 0.0,
+  "scoresByQuestionNumber" : {
+    "1" : 2.0
+  }
+}

@@ -1,0 +1,16 @@
+试卷 ID 2
+
+1. 分别说明上三角矩阵和下三角矩阵的定义。（2.0 分）
+
+2. 假定串的定义为
+#define MAXLEN 100
+typedef struct {
+    char ch[MAXLEN];
+    int length;
+}MyString;
+给出串匹配的暴力匹配算法，串默认从位置0开始，失败返回-1，成功返回模式串在主串 S 中首次出现的起始下标，从 0 开始
+其中，函数签名为
+int BruteForce(MyString S,MyString model);,代码写入下方===内（4.0 分）
+
+3. 什么是稀疏矩阵？压缩存储时可以采用哪些结构？（2.0 分）
+

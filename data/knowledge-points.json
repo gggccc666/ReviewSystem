@@ -1,0 +1,51 @@
+[
+    {
+        "id": 1,
+        "name": "对称矩阵",
+        "subject": "数据结构",
+        "chapter": "数组",
+        "globalWeight": 0.3
+    },
+    {
+        "id": 2,
+        "name": "三角矩阵",
+        "subject": "数据结构",
+        "chapter": "数组",
+        "globalWeight": 0.3
+    },
+    {
+        "id": 3,
+        "name": "三对角矩阵",
+        "subject": "数据结构",
+        "chapter": "数组",
+        "globalWeight": 0.3
+    },
+    {
+        "id": 4,
+        "name": "稀疏矩阵",
+        "subject": "数据结构",
+        "chapter": "数组",
+        "globalWeight": 0.3
+    },
+    {
+        "id": 5,
+        "name": "多维数组的行优先与列优先存储",
+        "subject": "数据结构",
+        "chapter": "数组",
+        "globalWeight": 0.3
+    },
+    {
+        "id": 6,
+        "name": "串的暴力匹配(BruteForce)",
+        "subject": "数据结构",
+        "chapter": "串",
+        "globalWeight": 0.4
+    },
+    {
+        "id": 7,
+        "name": "KMP算法",
+        "subject": "数据结构",
+        "chapter": "串",
+        "globalWeight": 0.4
+    }
+]
