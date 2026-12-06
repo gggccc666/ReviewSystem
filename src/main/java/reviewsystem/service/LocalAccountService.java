@@ -20,7 +20,7 @@ public final class LocalAccountService {
         this.directory = directory;
     }
 
-    public String normalizeUsername(String input) {
+    public static String normalizeUsername(String input) {
         String username = input.strip().toLowerCase(Locale.ROOT);
         // 用户名也用于目录命名，只允许字符集中的字符，避免输入成为文件路径。
         if (!username.matches("[a-z0-9_-]{3,32}")) {
@@ -34,14 +34,7 @@ public final class LocalAccountService {
 
     public void register(String username, char[] password) throws IOException {
         username = normalizeUsername(username);
-        if (password.length < 8 || password.length > 128) {
-            throw new IllegalArgumentException("密码须为 8～128 个字符");
-        }
-        // 盐是每个账户独有的随机值，密码相同的账户也会得到不同的摘要。
-        byte[] salt = new byte[16];
-        new SecureRandom().nextBytes(salt);
-        HexFormat hex = HexFormat.of();
-        String credentials = hex.formatHex(salt) + ":" + hex.formatHex(derive(password, salt));
+        String credentials = encodePassword(password);
         Files.createDirectories(directory);
         Files.writeString(directory.resolve(username + ".account"), credentials, StandardOpenOption.CREATE_NEW);
     }
@@ -52,16 +45,31 @@ public final class LocalAccountService {
             return false;
         }
         try {
-            String[] fields = Files.readString(directory.resolve(username + ".account")).split(":", -1);
-            if (fields.length != 2 || !fields[0].matches("[a-f0-9]{32}")
-                    || !fields[1].matches("[a-f0-9]{64}")) {
-                throw new IOException("账户凭据文件格式无效");
-            }
-            HexFormat hex = HexFormat.of();
-            return MessageDigest.isEqual(hex.parseHex(fields[1]), derive(password, hex.parseHex(fields[0])));
+            return matchesPassword(password, Files.readString(directory.resolve(username + ".account")));
         } catch (NoSuchFileException e) {
             return false;
         }
+    }
+
+    public static String encodePassword(char[] password) {
+        if (password.length < 8 || password.length > 128) {
+            throw new IllegalArgumentException("密码须为 8～128 个字符");
+        }
+        // 盐是每个账户独有的随机值，密码相同的账户也会得到不同的摘要。
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        HexFormat hex = HexFormat.of();
+        return hex.formatHex(salt) + ":" + hex.formatHex(derive(password, salt));
+    }
+
+    public static boolean matchesPassword(char[] password, String credentials) {
+        String[] fields = credentials.split(":", -1);
+        if (fields.length != 2 || !fields[0].matches("[a-f0-9]{32}")
+                || !fields[1].matches("[a-f0-9]{64}")) {
+            throw new IllegalStateException("账户凭据格式无效");
+        }
+        HexFormat hex = HexFormat.of();
+        return MessageDigest.isEqual(hex.parseHex(fields[1]), derive(password, hex.parseHex(fields[0])));
     }
 
     private static byte[] derive(char[] password, byte[] salt) {

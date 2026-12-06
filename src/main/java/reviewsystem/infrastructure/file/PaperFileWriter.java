@@ -13,7 +13,7 @@ import java.nio.file.StandardOpenOption;
 
 public final class PaperFileWriter {
 
-    public void exportPaper(Paper paper, Path outputPath) throws IOException {
+    public String renderPaper(Paper paper) {
         StringBuilder text = new StringBuilder();
         text.append("试卷 ID ").append(paper.paperId()).append("\n\n");
 
@@ -31,12 +31,16 @@ public final class PaperFileWriter {
             text.append('\n');
         }
 
-        Path target = outputPath.toAbsolutePath().normalize();
-        Files.createDirectories(target.getParent());
-        Files.writeString(target, text, StandardCharsets.UTF_8);
+        return text.toString();
     }
 
-    public void exportAnswer(Paper paper, Path outputPath) throws IOException {
+    public void exportPaper(Paper paper, Path outputPath) throws IOException {
+        Path target = outputPath.toAbsolutePath().normalize();
+        Files.createDirectories(target.getParent());
+        Files.writeString(target, renderPaper(paper), StandardCharsets.UTF_8);
+    }
+
+    public String renderAnswer(Paper paper) {
         StringBuilder text = new StringBuilder();
         text.append("试卷 ID ").append(paper.paperId()).append("\n\n");
 
@@ -52,12 +56,16 @@ public final class PaperFileWriter {
             text.append('\n');
         }
 
-        Path target = outputPath.toAbsolutePath().normalize();
-        Files.createDirectories(target.getParent());
-        Files.writeString(target, text, StandardCharsets.UTF_8);
+        return text.toString();
     }
 
-    public boolean exportSubmission(Paper paper, Path outputPath) throws IOException {
+    public void exportAnswer(Paper paper, Path outputPath) throws IOException {
+        Path target = outputPath.toAbsolutePath().normalize();
+        Files.createDirectories(target.getParent());
+        Files.writeString(target, renderAnswer(paper), StandardCharsets.UTF_8);
+    }
+
+    public String renderSubmission(Paper paper) {
         StringBuilder text = new StringBuilder();
         text.append("PaperID: ").append(paper.paperId()).append('\n');
 
@@ -65,11 +73,15 @@ public final class PaperFileWriter {
             text.append(question.questionNumber()).append(':').append('\n');
         }
 
+        return text.toString();
+    }
+
+    public boolean exportSubmission(Paper paper, Path outputPath) throws IOException {
         Path target = outputPath.toAbsolutePath().normalize();
         Files.createDirectories(target.getParent());
 
         try {
-            Files.writeString(target, text, StandardCharsets.UTF_8,
+            Files.writeString(target, renderSubmission(paper), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             return true;
         } catch (FileAlreadyExistsException e) {

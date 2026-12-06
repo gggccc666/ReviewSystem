@@ -66,12 +66,13 @@ public final class JsonToMysql {
             }
 
             Path accounts = data.resolve("accounts");
+            var accountOwners = new HashSet<String>();
             if (Files.isDirectory(accounts)) {
                 try (var entries = Files.list(accounts)) {
                     for (Path file : entries.filter(p -> p.getFileName().toString().endsWith(".account")).toList()) {
                         String name = file.getFileName().toString();
                         String owner = name.substring(0, name.length() - ".account".length());
-                        if (!new LocalAccountService(accounts).normalizeUsername(owner).equals(owner)) {
+                        if (!LocalAccountService.normalizeUsername(owner).equals(owner)) {
                             throw new IOException("账户文件名未规范化");
                         }
                         String credential = Files.readString(file);
@@ -79,7 +80,18 @@ public final class JsonToMysql {
                             throw new IOException("账户摘要格式无效");
                         }
                         insert(db, "INSERT INTO account VALUES (?, ?)", owner, credential);
+                        accountOwners.add(owner);
                         importWorkspace(db, owner, data.resolve("users").resolve(owner));
+                    }
+                }
+            }
+            Path users = data.resolve("users");
+            if (Files.isDirectory(users)) {
+                try (var entries = Files.list(users)) {
+                    for (Path directory : entries.filter(Files::isDirectory).toList()) {
+                        if (!accountOwners.contains(directory.getFileName().toString())) {
+                            throw new IOException("用户工作区缺少对应账户：" + directory.getFileName());
+                        }
                     }
                 }
             }

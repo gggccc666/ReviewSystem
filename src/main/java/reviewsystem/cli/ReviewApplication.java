@@ -123,7 +123,7 @@ public final class ReviewApplication {
                         if (!scanner.hasNextLine()) {
                             return;
                         }
-                        String username = accounts.normalizeUsername(scanner.nextLine());
+                        String username = LocalAccountService.normalizeUsername(scanner.nextLine());
                         out.println("请输入密码（本地演示模式，输入会显示）");
                         if (!scanner.hasNextLine()) {
                             return;
@@ -365,15 +365,7 @@ public final class ReviewApplication {
                 var result = repository.findByPaperId(paperId);
                 result.ifPresent(saved -> {
                     statistics.updateWeakness(weakness, paper, saved);
-                    // 最新一份包含此题的正式成绩决定它是否属于错题。
-                    for (PaperQuestion question : paper.questions()) {
-                        Double earned = saved.scoresByQuestionNumber().get(question.questionNumber());
-                        if (earned != null && earned < question.score()) {
-                            mistakes.add(question.questionId());
-                        } else if (earned != null) {
-                            mistakes.remove(question.questionId());
-                        }
-                    }
+                    statistics.updateMistakes(mistakes, paper, saved);
                 });
             }
             return new PracticeHistory(weakness, mistakes);

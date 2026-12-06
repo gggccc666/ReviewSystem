@@ -12,6 +12,7 @@ public interface ReviewMapper {
     List<KnowledgePoint> knowledgeBySubject(String subject);
     int insertKnowledge(KnowledgePoint point);
     int updateKnowledge(KnowledgePoint point);
+    Integer lockQuestion(int id);
     QuestionRow questionById(int id);
     List<QuestionRow> questions();
     int insertQuestion(QuestionRow question);

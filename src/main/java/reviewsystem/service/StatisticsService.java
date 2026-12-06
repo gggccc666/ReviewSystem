@@ -53,6 +53,18 @@ public final class StatisticsService {
         });
     }
 
+    public void updateMistakes(java.util.Set<Integer> mistakes, Paper paper, GradingResult result) {
+        // 按卷号回放时，最近一份有逐题明细的试卷决定该题是否仍是错题。
+        for (PaperQuestion question : paper.questions()) {
+            Double earned = result.scoresByQuestionNumber().get(question.questionNumber());
+            if (earned != null && earned < question.score()) {
+                mistakes.add(question.questionId());
+            } else if (earned != null) {
+                mistakes.remove(question.questionId());
+            }
+        }
+    }
+
     public record KnowledgeScore(double earned, double max) {
         private KnowledgeScore plus(KnowledgeScore other) {
             return new KnowledgeScore(earned + other.earned, max + other.max);

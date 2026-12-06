@@ -5,3 +5,5 @@ target/
 *.class
 *.log
 .env
+data/accounts/
+data/users/

@@ -1,4 +1,89 @@
-# ReviewSystem 上手指南
+# ReviewSystem · Spring Boot + MyBatis + MySQL
+
+ReviewSystem 是面向本地复习的练习系统。数据库版保留 V1.0 的混合加权抽题、科目轮换、快照评分、逐题成绩、薄弱程度和错题池。
+
+## 1. 初始化空数据库
+
+准备 JDK 17、Maven 3.6.3+、MySQL 8.0.16+。从项目根目录启动 MySQL 客户端，用有建表权限的账号执行：
+
+```sql
+CREATE DATABASE review_system CHARACTER SET utf8mb4;
+USE review_system;
+SOURCE src/main/resources/db/schema.sql;
+```
+
+应用运行账户只需要该库的 SELECT、INSERT、UPDATE 权限。密码留在本机环境变量中。应用启动不会自动执行 DDL。
+
+## 2. 导入原来的数据
+
+退出旧版 CLI，备份旧 data 目录。从根目录打开 PowerShell 7，配置本地连接并执行：
+
+```powershell
+$env:REVIEW_DB_URL = 'jdbc:mysql://127.0.0.1:3306/review_system'
+$env:REVIEW_DB_USER = Read-Host 'MySQL 用户'
+$env:REVIEW_DB_PASSWORD = Read-Host 'MySQL 密码' -MaskInput
+mvn compile dependency:copy-dependencies -DincludeScope=runtime
+java -cp "target/classes;target/dependency/*" reviewsystem.infrastructure.migration.JsonToMysql data
+```
+
+末尾的 data 可以替换为旧数据备份的目录。只迁移到空库。旧账户带原密码摘要迁移，可用原密码登录；账户文件和用户工作区应保存在本地，只有公共样本 JSON 随仓库分发。未归属试卷可从只读归档查询。有总分但没有明细的旧成绩仍可查询。原 TXT 答题文件留在原目录。
+
+## 3. 启动服务
+
+```powershell
+mvn spring-boot:run
+# 或先打包，再单独运行
+mvn package
+java -jar target/review-system-1.0-SNAPSHOT.jar
+```
+
+在另一个 PowerShell 窗口中操作本地 HTTP 服务：
+
+```powershell
+$base = 'http://127.0.0.1:8080/api'
+$headers = @{ 'X-Review-Request' = '1' }
+$credentials = @{
+    username = 'demo_user'
+    password = Read-Host '新账户密码（至少 8 位）' -MaskInput
+} | ConvertTo-Json
+Invoke-RestMethod "$base/accounts" -Method Post -Headers $headers -ContentType 'application/json' -Body $credentials
+Invoke-RestMethod "$base/session" -Method Post -Headers $headers -ContentType 'application/json' -Body $credentials -SessionVariable session
+$preview = Invoke-RestMethod "$base/paper-previews" -Method Post -Headers $headers -ContentType 'application/json' -Body '{"type":"FILL_BLANK","count":1}' -WebSession $session
+$confirm = @{ previewToken = $preview.previewToken } | ConvertTo-Json
+$paper = Invoke-RestMethod "$base/papers" -Method Post -Headers $headers -ContentType 'application/json' -Body $confirm -WebSession $session
+$paper
+$grading = @{ answers = @{ '1' = '' }; selfScores = @{} } | ConvertTo-Json -Depth 4
+Invoke-RestMethod "$base/papers/$($paper.paperId)/result" -Method Post -Headers $headers -ContentType 'application/json' -Body $grading -WebSession $session
+Invoke-RestMethod "$base/me" -WebSession $session
+```
+
+查看完整 [API 文档](docs/api.md) 和 [核心业务调用链](docs/stage-4-spring-mvc.md)。
+
+## 4. 运行测试
+
+mvn test 执行原有单元测试。要同时运行 4 项真实 MySQL 集成测试，分别创建四个空测试库，向每个库执行 schema.sql 后，设置以下四个 JDBC URL。它们必须指向独立测试库，每次重跑用全新的库。数据库用户名和密码共用 REVIEW_DB_USER、REVIEW_DB_PASSWORD。API 测试需要可在测试库中创建和删除触发器，以验证事务回滚。
+
+| 环境变量 | 验证 |
+|---|---|
+| REVIEW_IMPORT_TEST_URL | 旧数据导入、外键、重复导入回滚 |
+| REVIEW_MAPPER_TEST_URL | Mapper、JSON 列、账户与试卷隔离 |
+| REVIEW_SPRING_TEST_URL | Spring 容器装配和现有业务服务的 SQL 调用 |
+| REVIEW_API_TEST_URL | 真 HTTP、会话、快照评分、并发重试及事务回滚 |
+
+## 5. 分阶段学习
+
+| 阶段 | 学习文档 |
+|---|---|
+| Stage 1 | [MySQL 表设计、主外键、索引与 JDBC 迁移](docs/stage-1-mysql.md) |
+| Stage 2 | [从 JDBC 到 MyBatis Mapper 与 XML 映射](docs/stage-2-mybatis.md) |
+| Stage 3 | [Spring IoC、构造器注入、Bean、自动配置](docs/stage-3-spring-boot.md) |
+| Stage 4 | [Spring MVC、REST、事务、AOP 与异常处理](docs/stage-4-spring-mvc.md) |
+
+用 git log --oneline 查看四个阶段的提交。用 git diff <上阶段提交> <本阶段提交> 跟读变更，或用 git worktree add --detach <学习目录> <提交> 单独运行某一阶段。先按技术知识和项目实践各讲一遍，再闭卷复述文档末尾的面试题与连续追问。
+
+---
+
+# 附录 · V1.0 本地命令行
 
 当前代码是 Java 17 + JSON 的本地命令行版本。在项目根目录打开 PowerShell，执行以下命令。
 

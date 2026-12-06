@@ -17,6 +17,10 @@
         UPDATE knowledge_point SET name=#{name},subject=#{subject},chapter=#{chapter},global_weight=#{globalWeight} WHERE id=#{id}
     </update>
 
+    <select id="lockQuestion" resultType="int">
+        SELECT id FROM bank_question WHERE id=#{id} FOR UPDATE
+    </select>
+
     <select id="questionById" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$QuestionRow">
         SELECT id,knowledge_id,type,stem,answer,explanation,direct_knowledge,active,default_score,options FROM bank_question WHERE id=#{id}
     </select>
