@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="reviewsystem.infrastructure.mybatis.ReviewMapper">
+    <select id="knowledgeById" resultType="reviewsystem.domain.model.KnowledgePoint">
+        SELECT id,name,subject,chapter,global_weight FROM knowledge_point WHERE id=#{id}
+    </select>
+
+    <select id="knowledgeBySubject" resultType="reviewsystem.domain.model.KnowledgePoint">
+        SELECT id,name,subject,chapter,global_weight FROM knowledge_point WHERE subject=#{subject} ORDER BY id
+    </select>
+
+    <insert id="insertKnowledge">
+        INSERT INTO knowledge_point VALUES (#{id},#{name},#{subject},#{chapter},#{globalWeight})
+    </insert>
+
+    <update id="updateKnowledge">
+        UPDATE knowledge_point SET name=#{name},subject=#{subject},chapter=#{chapter},global_weight=#{globalWeight} WHERE id=#{id}
+    </update>
+
+    <select id="questionById" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$QuestionRow">
+        SELECT id,knowledge_id,type,stem,answer,explanation,direct_knowledge,active,default_score,options FROM bank_question WHERE id=#{id}
+    </select>
+
+    <select id="questions" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$QuestionRow">
+        SELECT id,knowledge_id,type,stem,answer,explanation,direct_knowledge,active,default_score,options FROM bank_question ORDER BY id
+    </select>
+
+    <insert id="insertQuestion">
+        INSERT INTO bank_question VALUES (#{id},#{knowledgeId},#{type},#{stem},#{answer},#{explanation},#{directKnowledge},#{active},#{score},#{options})
+    </insert>
+
+    <update id="updateQuestion">
+        UPDATE bank_question SET knowledge_id=#{knowledgeId},type=#{type},stem=#{stem},answer=#{answer},explanation=#{explanation},direct_knowledge=#{directKnowledge},active=#{active},default_score=#{score},options=#{options} WHERE id=#{id}
+    </update>
+
+    <select id="accountCredential" resultType="string">
+        SELECT credential FROM account WHERE owner=#{owner}
+    </select>
+
+    <insert id="insertAccount">
+        INSERT INTO account VALUES (#{owner},#{credential})
+    </insert>
+
+    <select id="lockAccount" resultType="string">
+        SELECT owner FROM account WHERE owner=#{owner} FOR UPDATE
+    </select>
+
+    <select id="maxPaperId" resultType="int">
+        SELECT COALESCE(MAX(paper_id),0) FROM paper WHERE owner=#{owner}
+    </select>
+
+    <select id="paperId" resultType="int">
+        SELECT paper_id FROM paper WHERE owner=#{owner} AND paper_id=#{id}
+    </select>
+
+    <select id="lockPaper" resultType="int">
+        SELECT paper_id FROM paper WHERE owner=#{owner} AND paper_id=#{id} FOR UPDATE
+    </select>
+
+    <insert id="insertPaper">
+        INSERT INTO paper VALUES (#{owner},#{id})
+    </insert>
+
+    <select id="snapshots" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$SnapshotRow">
+        SELECT question_number,question_id,knowledge_id,type,stem,answer,explanation,options,score FROM paper_question WHERE owner=#{owner} AND paper_id=#{id} ORDER BY question_number
+    </select>
+
+    <insert id="insertSnapshot">
+        INSERT INTO paper_question VALUES (#{owner},#{id},#{q.number},#{q.questionId},#{q.knowledgeId},#{q.type},#{q.stem},#{q.answer},#{q.explanation},#{q.options},#{q.score})
+    </insert>
+
+    <select id="result" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$ResultRow">
+        SELECT paper_id,objective_earned,objective_max,subjective_earned,subjective_max,submitted_at FROM grading_result WHERE owner=#{owner} AND paper_id=#{id}
+    </select>
+
+    <select id="gradedIds" resultType="int">
+        SELECT paper_id FROM grading_result WHERE owner=#{owner} ORDER BY paper_id
+    </select>
+
+    <select id="scores" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$ScoreRow">
+        SELECT question_number,earned FROM grading_score WHERE owner=#{owner} AND paper_id=#{id} ORDER BY question_number
+    </select>
+
+    <insert id="insertResult">
+        INSERT INTO grading_result VALUES (#{owner},#{r.paperId},#{r.objectiveEarned},#{r.objectiveMax},#{r.subjectiveEarned},#{r.subjectiveMax},#{r.submittedAt})
+    </insert>
+
+    <insert id="insertScore">
+        INSERT INTO grading_score VALUES (#{owner},#{id},#{number},#{earned})
+    </insert>
+
+    <select id="settings" resultType="reviewsystem.infrastructure.mybatis.ReviewMapper$SettingsRow">
+        SELECT choice_count,fill_blank_count,subjective_count,review_percent,subjects,rotate FROM practice_settings WHERE owner=#{owner}
+    </select>
+
+    <insert id="saveSettings">
+        INSERT INTO practice_settings
+            VALUES (#{owner},#{s.choice},#{s.fillBlank},#{s.subjective},#{s.reviewPercent},#{s.subjects},#{s.rotate}) AS incoming
+            ON DUPLICATE KEY UPDATE choice_count=incoming.choice_count,fill_blank_count=incoming.fill_blank_count,
+                subjective_count=incoming.subjective_count,review_percent=incoming.review_percent,
+                subjects=incoming.subjects,rotate=incoming.rotate
+    </insert>
+</mapper>
